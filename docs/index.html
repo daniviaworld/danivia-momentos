@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DANIVIA Momentos · Subir desde el PC</title>
+<link rel="icon" href="icono.png">
+<style>
+  :root {
+    --bg1: #1c1647; --bg2: #0f0b22; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12);
+    --text: #fff; --soft: #c9c3ea; --orange: #ff9a3d; --pink: #ff5fa2; --violet: #8a5cff; --ok: #4be3a0; --bad: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 12% 6%, #3d2c8a 0, transparent 40%),
+                radial-gradient(circle at 92% 95%, #5a1f4a 0, transparent 42%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 22px 60px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+  header img { width: 64px; height: 64px; clip-path: circle(41%); }
+  .brand { font-size: 13px; letter-spacing: 6px; font-weight: 700;
+    background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); -webkit-background-clip: text; color: transparent; }
+  h1 { margin: 0; font-size: 30px; }
+  h2 { margin: 0 0 6px; font-size: 21px; }
+  .soft { color: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-bottom: 18px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input[type=text], select {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(0,0,0,.25); color: var(--text); font-size: 16px; outline: none;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--orange); }
+  select option { background: #1c1647; }
+  .code { text-transform: uppercase; letter-spacing: 6px; font-size: 22px; font-weight: 700; max-width: 260px; }
+  button {
+    border: 0; border-radius: 14px; padding: 12px 20px; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); color: #fff;
+  }
+  button.secondary { background: rgba(255,255,255,.1); border: 1px solid var(--line); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .drop {
+    border: 2px dashed rgba(255,255,255,.3); border-radius: 22px; padding: 40px 20px; text-align: center;
+    transition: .15s; cursor: pointer; background: rgba(0,0,0,.15);
+  }
+  .drop.over { border-color: var(--orange); background: rgba(255,154,61,.1); }
+  .drop .big { font-size: 46px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin-top: 14px; }
+  .tile { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.06); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .st { position: absolute; inset: auto 0 0 0; font-size: 12px; padding: 3px 6px; background: rgba(0,0,0,.6); }
+  .tile .vid { position: absolute; top: 4px; left: 4px; font-size: 14px; }
+  .tile.done::after { content: "✓"; position: absolute; top: 4px; right: 6px; color: var(--ok); font-weight: 900; font-size: 18px; text-shadow: 0 0 4px #000; }
+  .tile.err { outline: 2px solid var(--bad); }
+  .bar { height: 12px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; margin: 12px 0 6px; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange)); transition: width .3s; }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--orange); }
+  .msg { padding: 12px 14px; border-radius: 12px; margin-top: 12px; }
+  .msg.bad { background: rgba(255,107,107,.15); border: 1px solid rgba(255,107,107,.5); }
+  .msg.good { background: rgba(75,227,160,.12); border: 1px solid rgba(75,227,160,.45); }
+  .hidden { display: none !important; }
+  .who { font-size: 14px; }
+  a { color: var(--orange); }
+  ul.errs { margin: 8px 0 0; padding-left: 20px; color: #ffb3b3; font-size: 14px; max-height: 160px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icono.png" alt="">
+    <div>
+      <div class="brand">DANIVIA</div>
+      <h1>Momentos <span class="soft" style="font-weight:400;font-size:20px">· subir desde el PC</span></h1>
+    </div>
+  </header>
+
+  <!-- 1. Entrar en la familia -->
+  <section id="joinCard" class="card hidden">
+    <h2>Entra en tu familia</h2>
+    <p class="soft">Con el mismo código de 6 letras que usáis en la app (está en la app, en Familia).</p>
+    <label for="code">Código de la familia</label>
+    <input id="code" class="code" type="text" maxlength="6" autocomplete="off" placeholder="ABC123">
+    <label for="name">Tu nombre</label>
+    <input id="name" type="text" maxlength="40" placeholder="Papá">
+    <div class="row" style="margin-top:18px">
+      <button id="joinBtn">Entrar</button>
+    </div>
+    <div id="joinMsg"></div>
+  </section>
+
+  <!-- 2. Subir -->
+  <section id="uploadArea" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 id="familyName">Tu familia</h2>
+          <div class="who soft">Subes como <b id="whoName"></b> · <a href="#" id="logout">cambiar</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="drop" class="drop">
+        <div class="big">🖼️</div>
+        <h2>Arrastra aquí tus fotos y vídeos</h2>
+        <p class="soft">o una carpeta entera · JPG, PNG, WEBP, MP4, MOV</p>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <button class="secondary" id="pickFiles" type="button">Elegir fotos</button>
+          <button class="secondary" id="pickFolder" type="button">Elegir una carpeta</button>
+        </div>
+        <input id="fileInput" type="file" multiple accept="image/*,video/*" class="hidden">
+        <input id="folderInput" type="file" webkitdirectory multiple class="hidden">
+      </div>
+
+      <div id="selection" class="hidden">
+        <p style="margin:16px 0 0"><b id="count"></b> <span class="soft" id="countInfo"></span></p>
+
+        <label for="album">Álbum</label>
+        <div class="row">
+          <select id="album" style="flex:1;min-width:220px"></select>
+          <input id="newAlbum" type="text" maxlength="40" placeholder="Nombre del álbum nuevo" class="hidden" style="flex:1;min-width:220px">
+        </div>
+
+        <div class="check">
+          <input type="checkbox" id="useTaken" checked>
+          <label for="useTaken" style="margin:0;font-weight:400">
+            <b>Ordenar por la fecha en que se hizo cada foto</b><br>
+            <span class="soft">Recomendado para fotos antiguas: así aparecen en su sitio en la línea del tiempo y en «Tal día como hoy», no todas como «subidas hoy».</span>
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:18px">
+          <button id="startBtn">⬆️ Subir a la familia</button>
+          <button id="clearBtn" class="secondary" type="button">Quitar todas</button>
+        </div>
+
+        <div id="progressBox" class="hidden">
+          <div class="bar"><div id="barFill"></div></div>
+          <div id="progressText" class="soft"></div>
+          <ul id="errs" class="errs"></ul>
+        </div>
+        <div id="doneMsg"></div>
+
+        <div id="grid" class="grid"></div>
+        <p id="more" class="soft hidden"></p>
+      </div>
+    </div>
+
+    <p class="soft" style="font-size:14px">
+      Las fotos se reducen a buena calidad para la tele (2560 px) en tu propio PC antes de subirlas.
+      Si se corta la conexión, vuelve a arrastrar la misma carpeta: las que ya subiste se saltan solas.
+    </p>
+  </section>
+
+  <div id="boot" class="card soft">Conectando…</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, getDocs, collection, query, orderBy, addDoc,
+  serverTimestamp, Timestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+// La misma configuración que usa la app de Android (proyecto danivia-momentos)
+const app = initializeApp({
+  apiKey: "AIzaSyBIC4mObA59SuYBGTKEBwyzM8GALsStCKY",
+  authDomain: "danivia-momentos.firebaseapp.com",
+  projectId: "danivia-momentos",
+  storageBucket: "danivia-momentos.firebasestorage.app",
+  messagingSenderId: "424892468875",
+  appId: "1:424892468875:android:536ba1c0a88c6203530e8e",
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const $ = (id) => document.getElementById(id);
+const MAX_SIDE = 2560, THUMB_SIDE = 800, PARALLEL = 3;
+const VIDEO_MAX = 300 * 1024 * 1024;
+
+let uid = null, fid = null, myName = "";
+let files = [];           // { file, key, isVideo, tile, state }
+let running = false;
+
+// ---------- Entrar ----------
+
+function show(id) {
+  for (const s of ["boot", "joinCard", "uploadArea"]) $(s).classList.toggle("hidden", s !== id);
+}
+
+function friendlyError(e) {
+  const m = String(e && (e.code || e.message) || e);
+  if (m.includes("api-key") || m.includes("referer") || m.includes("API_KEY") || m.includes("blocked"))
+    return "Firebase no deja entrar desde la web con esta clave. Avisa a quien gestiona la app (hay que permitir la web en la consola de Google Cloud).";
+  if (m.includes("admin-restricted") || m.includes("operation-not-allowed"))
+    return "El acceso de invitados está desactivado en Firebase.";
+  if (m.includes("permission")) return "No hay permiso. ¿El código es correcto y sigues en la familia?";
+  if (m.includes("network")) return "Sin conexión. Revisa internet y vuelve a probar.";
+  return m;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+  uid = user.uid;
+  const saved = JSON.parse(localStorage.getItem("dm_family") || "null");
+  if (saved && saved.uid === uid) {
+    try {
+      const snap = await getDoc(doc(db, "families", saved.fid));
+      if (snap.exists()) {
+        fid = saved.fid; myName = saved.name;
+        enterUpload(snap.data().name || "Tu familia");
+        return;
+      }
+    } catch (_) { /* ya no es miembro: volver a entrar */ }
+  }
+  $("name").value = (saved && saved.name) || "";
+  show("joinCard");
+});
+
+signInAnonymously(auth).catch((e) => {
+  $("boot").innerHTML = `<div class="msg bad">${friendlyError(e)}</div>`;
+});
+
+$("joinBtn").onclick = async () => {
+  const code = $("code").value.trim().toUpperCase().replace(/\s/g, "");
+  const name = $("name").value.trim();
+  const out = $("joinMsg");
+  out.innerHTML = "";
+  if (code.length !== 6) { out.innerHTML = `<div class="msg bad">El código tiene 6 letras o números.</div>`; return; }
+  if (!name) { out.innerHTML = `<div class="msg bad">Escribe tu nombre.</div>`; return; }
+  $("joinBtn").disabled = true;
+  try {
+    const c = await getDoc(doc(db, "codes", code));
+    if (!c.exists()) throw new Error("Ese código no existe.");
+    const familyId = c.data().familyId;
+    await setDoc(doc(db, "families", familyId, "members", uid), {
+      name, device: "pc", code, joinedAt: serverTimestamp(),
+    }, { merge: true });
+    const fam = await getDoc(doc(db, "families", familyId));
+    fid = familyId; myName = name;
+    localStorage.setItem("dm_family", JSON.stringify({ uid, fid, name }));
+    enterUpload(fam.data().name || "Tu familia");
+  } catch (e) {
+    out.innerHTML = `<div class="msg bad">${friendlyError(e)}</div>`;
+  } finally {
+    $("joinBtn").disabled = false;
+  }
+};
+
+$("logout").onclick = (e) => {
+  e.preventDefault();
+  localStorage.removeItem("dm_family");
+  fid = null;
+  show("joinCard");
+};
+
+async function enterUpload(familyName) {
+  $("familyName").textContent = "👨‍👩‍👧 " + familyName;
+  $("whoName").textContent = myName;
+  show("uploadArea");
+  await loadAlbums();
+}
+
+async function loadAlbums(selectId) {
+  const sel = $("album");
+  sel.innerHTML = "";
+  sel.add(new Option("📂 Sin álbum", ""));
+  try {
+    const snap = await getDocs(query(collection(db, "families", fid, "albums"), orderBy("createdAt", "desc")));
+    snap.forEach((d) => {
+      const a = d.data();
+      sel.add(new Option(`${a.emoji || "📁"} ${a.name}`, d.id));
+    });
+  } catch (_) { /* sin álbumes */ }
+  sel.add(new Option("➕ Crear un álbum nuevo…", "__new__"));
+  if (selectId) sel.value = selectId;
+  sel.onchange = () => $("newAlbum").classList.toggle("hidden", sel.value !== "__new__");
+}
+
+// ---------- Elegir archivos ----------
+
+const drop = $("drop");
+$("pickFiles").onclick = (e) => { e.stopPropagation(); $("fileInput").click(); };
+$("pickFolder").onclick = (e) => { e.stopPropagation(); $("folderInput").click(); };
+drop.onclick = () => $("fileInput").click();
+$("fileInput").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+$("folderInput").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = async (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  const items = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (items.length) {
+    const all = [];
+    for (const it of items) await walk(it, all);
+    addFiles(all);
+  } else addFiles([...e.dataTransfer.files]);
+};
+
+// recorrer carpetas arrastradas (con subcarpetas)
+function walk(entry, out) {
+  return new Promise((resolve) => {
+    if (entry.isFile) entry.file((f) => { out.push(f); resolve(); }, () => resolve());
+    else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const readAll = () => reader.readEntries(async (ents) => {
+        if (!ents.length) return resolve();
+        for (const en of ents) await walk(en, out);
+        readAll();
+      }, () => resolve());
+      readAll();
+    } else resolve();
+  });
+}
+
+const IMG = /\.(jpe?g|png|webp|gif|bmp)$/i, VID = /\.(mp4|mov|m4v|3gp|webm)$/i, HEIC = /\.(heic|heif)$/i;
+let skippedHeic = 0;
+
+function uploadedKeys() { return new Set(JSON.parse(localStorage.getItem("dm_done_" + fid) || "[]")); }
+function markUploaded(key) {
+  const s = uploadedKeys(); s.add(key);
+  localStorage.setItem("dm_done_" + fid, JSON.stringify([...s]));
+}
+
+function addFiles(list) {
+  const done = uploadedKeys();
+  const known = new Set(files.map((f) => f.key));
+  let already = 0;
+  for (const file of list) {
+    if (HEIC.test(file.name)) { skippedHeic++; continue; }
+    const isVideo = VID.test(file.name) || file.type.startsWith("video/");
+    if (!isVideo && !(IMG.test(file.name) || file.type.startsWith("image/"))) continue;
+    const key = `${file.name}|${file.size}|${file.lastModified}`;
+    if (known.has(key)) continue;
+    if (done.has(key)) { already++; continue; }
+    known.add(key);
+    files.push({ file, key, isVideo, tile: null, state: "pending" });
+  }
+  refreshSelection(already);
+}
+
+function refreshSelection(already = 0) {
+  const pending = files.filter((f) => f.state !== "done");
+  $("selection").classList.toggle("hidden", files.length === 0);
+  const photos = files.filter((f) => !f.isVideo).length, vids = files.length - photos;
+  $("count").textContent = `${files.length} archivo${files.length === 1 ? "" : "s"}`;
+  const extra = [];
+  extra.push(`(${photos} fotos${vids ? `, ${vids} vídeos` : ""})`);
+  if (already) extra.push(`· ${already} ya estaban subidas y se saltan`);
+  if (skippedHeic) extra.push(`· ${skippedHeic} HEIC de iPhone no se pueden leer en el navegador`);
+  $("countInfo").textContent = extra.join(" ");
+  $("startBtn").disabled = running || pending.length === 0;
+  drawGrid();
+}
+
+// miniaturas (las 120 primeras, para no cargar el navegador)
+const SHOWN = 120;
+function drawGrid() {
+  const grid = $("grid");
+  files.slice(0, SHOWN).forEach((f) => {
+    if (f.tile) return;
+    const t = document.createElement("div");
+    t.className = "tile";
+    if (f.isVideo) t.innerHTML = `<div class="vid">🎬</div><div class="st">${f.file.name}</div>`;
+    else {
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = URL.createObjectURL(f.file);
+      t.appendChild(img);
+    }
+    f.tile = t;
+    grid.appendChild(t);
+  });
+  $("more").classList.toggle("hidden", files.length <= SHOWN);
+  $("more").textContent = `…y ${files.length - SHOWN} más.`;
+}
+
+$("clearBtn").onclick = () => {
+  if (running) return;
+  files = []; skippedHeic = 0;
+  $("grid").innerHTML = ""; $("doneMsg").innerHTML = ""; $("progressBox").classList.add("hidden");
+  refreshSelection();
+};
+
+// ---------- Fecha en que se hizo la foto (EXIF) ----------
+
+async function takenAt(file) {
+  try {
+    if (!/\.jpe?g$/i.test(file.name) && file.type !== "image/jpeg") return null;
+    const buf = await file.slice(0, 256 * 1024).arrayBuffer();
+    const v = new DataView(buf);
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let off = 2;
+    while (off < v.byteLength - 10) {
+      const marker = v.getUint16(off), len = v.getUint16(off + 2);
+      if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) {
+        const t = off + 10, le = v.getUint16(t) === 0x4949;
+        const g16 = (o) => v.getUint16(t + o, le), g32 = (o) => v.getUint32(t + o, le);
+        const find = (ifd, tag) => { const n = g16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (g16(e) === tag) return e; } return -1; };
+        const ascii = (e) => { const n = g32(e + 4), at = n > 4 ? g32(e + 8) : e + 8; let s = ""; for (let i = 0; i < n - 1; i++) s += String.fromCharCode(v.getUint8(t + at + i)); return s; };
+        const ifd0 = g32(4);
+        let s = null;
+        const ex = find(ifd0, 0x8769);
+        if (ex >= 0) { const e = find(g32(ex + 8), 0x9003); if (e >= 0) s = ascii(e); }
+        if (!s) { const e = find(ifd0, 0x0132); if (e >= 0) s = ascii(e); }
+        const m = s && s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+        if (m && m[1] !== "0000") return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+        return null;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      off += 2 + len;
+    }
+  } catch (_) { /* sin fecha */ }
+  return null;
+}
+
+// ---------- Preparar (reducir) ----------
+
+function toJpeg(src, w0, h0, max, q) {
+  const s = Math.min(1, max / Math.max(w0, h0));
+  const w = Math.round(w0 * s), h = Math.round(h0 * s);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, w, h);
+  return new Promise((res, rej) => c.toBlob((b) => b ? res({ blob: b, w, h }) : rej(new Error("No se pudo preparar")), "image/jpeg", q));
+}
+
+async function preparePhoto(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const full = await toJpeg(bmp, bmp.width, bmp.height, MAX_SIDE, 0.92);
+  const thumb = await toJpeg(bmp, bmp.width, bmp.height, THUMB_SIDE, 0.8);
+  bmp.close && bmp.close();
+  return { full, thumb };
+}
+
+function prepareVideo(file) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    v.preload = "auto"; v.muted = true; v.playsInline = true; v.src = url;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = async () => {
+      try {
+        const poster = await toJpeg(v, v.videoWidth, v.videoHeight, 1280, 0.88);
+        const thumb = await toJpeg(v, v.videoWidth, v.videoHeight, THUMB_SIDE, 0.8);
+        resolve({ poster, thumb, w: v.videoWidth, h: v.videoHeight, durationMs: Math.round((v.duration || 0) * 1000) });
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    v.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Este vídeo no se puede leer en el navegador")); };
+  });
+}
+
+function put(path, blob, type, onProgress) {
+  return new Promise((resolve, reject) => {
+    const task = uploadBytesResumable(ref(storage, path), blob, { contentType: type, customMetadata: { uploaderUid: uid } });
+    task.on("state_changed",
+      (s) => onProgress && onProgress(s.bytesTransferred / s.totalBytes),
+      reject,
+      async () => resolve(await getDownloadURL(task.snapshot.ref)));
+  });
+}
+
+// ---------- Subir ----------
+
+async function uploadOne(f, albumId, useTaken) {
+  const base = doc(collection(db, "families", fid, "photos"));
+  const id = base.id;
+  const path = `families/${fid}/photos/${id}`;
+  let when = null;
+  if (useTaken) when = (f.isVideo ? null : await takenAt(f.file)) || f.file.lastModified || null;
+  const data = {
+    uploaderUid: uid,
+    uploaderName: myName,
+    createdAt: when ? Timestamp.fromMillis(when) : serverTimestamp(),
+    importedAt: serverTimestamp(),
+    source: "pc",
+    enhanced: false,
+  };
+  if (albumId) data.albumId = albumId;
+
+  if (!f.isVideo) {
+    const { full, thumb } = await preparePhoto(f.file);
+    if (full.blob.size >= 15 * 1024 * 1024) throw new Error("La foto sigue ocupando más de 15 MB");
+    const url = await put(`${path}.jpg`, full.blob, "image/jpeg");
+    const thumbUrl = await put(`${path}_t.jpg`, thumb.blob, "image/jpeg");
+    Object.assign(data, {
+      type: "photo", url, thumbUrl, storagePath: `${path}.jpg`, thumbPath: `${path}_t.jpg`,
+      width: full.w, height: full.h,
+    });
+  } else {
+    if (f.file.size >= VIDEO_MAX) throw new Error("El vídeo ocupa más de 300 MB");
+    const p = await prepareVideo(f.file);
+    const url = await put(`${path}.jpg`, p.poster.blob, "image/jpeg");
+    const thumbUrl = await put(`${path}_t.jpg`, p.thumb.blob, "image/jpeg");
+    const type = f.file.type && f.file.type.startsWith("video/") ? f.file.type : "video/mp4";
+    const videoUrl = await put(`${path}.mp4`, f.file, type, (x) => setTile(f, `Subiendo ${Math.round(x * 100)}%`));
+    Object.assign(data, {
+      type: "video", url, thumbUrl, videoUrl,
+      storagePath: `${path}.jpg`, thumbPath: `${path}_t.jpg`, videoPath: `${path}.mp4`,
+      width: p.w, height: p.h, durationMs: p.durationMs,
+    });
+  }
+  await setDoc(base, data);
+}
+
+function setTile(f, text, cls) {
+  if (!f.tile) return;
+  let st = f.tile.querySelector(".st");
+  if (!st) { st = document.createElement("div"); st.className = "st"; f.tile.appendChild(st); }
+  st.textContent = text;
+  if (cls) f.tile.classList.add(cls);
+}
+
+$("startBtn").onclick = async () => {
+  if (running) return;
+  let albumId = $("album").value;
+  if (albumId === "__new__") {
+    const n = $("newAlbum").value.trim();
+    if (!n) { alert("Escribe el nombre del álbum nuevo."); return; }
+    try {
+      const a = await addDoc(collection(db, "families", fid, "albums"), {
+        name: n, emoji: "📸", music: "", creatorUid: uid, createdAt: serverTimestamp(),
+      });
+      albumId = a.id;
+      await loadAlbums(albumId);
+      $("newAlbum").classList.add("hidden"); $("newAlbum").value = "";
+    } catch (e) { alert("No se pudo crear el álbum: " + friendlyError(e)); return; }
+  }
+  const useTaken = $("useTaken").checked;
+  const queue = files.filter((f) => f.state !== "done");
+  if (!queue.length) return;
+  running = true;
+  $("startBtn").disabled = true; $("clearBtn").disabled = true;
+  $("progressBox").classList.remove("hidden"); $("doneMsg").innerHTML = ""; $("errs").innerHTML = "";
+  let ok = 0, bad = 0, i = 0;
+  const total = queue.length;
+  const tick = () => {
+    $("barFill").style.width = `${Math.round(((ok + bad) / total) * 100)}%`;
+    $("progressText").textContent = `Subidas ${ok} de ${total}${bad ? ` · ${bad} con error` : ""} — deja esta pestaña abierta`;
+  };
+  tick();
+  async function worker() {
+    while (i < queue.length) {
+      const f = queue[i++];
+      setTile(f, "Subiendo…");
+      try {
+        await uploadOne(f, albumId, useTaken);
+        f.state = "done"; ok++; markUploaded(f.key);
+        setTile(f, "Subida", "done");
+      } catch (e) {
+        f.state = "error"; bad++;
+        setTile(f, "Error", "err");
+        const li = document.createElement("li");
+        li.textContent = `${f.file.name}: ${friendlyError(e)}`;
+        $("errs").appendChild(li);
+      }
+      tick();
+    }
+  }
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  running = false;
+  $("clearBtn").disabled = false;
+  $("doneMsg").innerHTML = bad
+    ? `<div class="msg bad">Se subieron ${ok}; ${bad} fallaron. Pulsa otra vez «Subir» para reintentar las que fallaron.</div>`
+    : `<div class="msg good">🎉 ¡Listo! ${ok} subidas. Ya se ven en los móviles y en la tele.</div>`;
+  refreshSelection();
+};
+
+window.addEventListener("beforeunload", (e) => { if (running) { e.preventDefault(); e.returnValue = ""; } });
+</script>
+</body>
+</html>

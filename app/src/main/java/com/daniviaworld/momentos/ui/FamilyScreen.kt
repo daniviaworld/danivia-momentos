@@ -263,7 +263,7 @@ fun FamilyScreen(vm: MainViewModel) {
                     Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(if (m.device == "tv") "📺" else "📱", fontSize = 24.sp)
+                    Text(when (m.device) { "tv" -> "📺"; "pc" -> "💻"; else -> "📱" }, fontSize = 24.sp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
